@@ -8,7 +8,6 @@ public class FishAI : MonoBehaviour
     public float wanderChangeTime = 3f;
 
     [Header("방향 전환")]
-    // 원본 이미지가 왼쪽을 향하므로 false
     public bool spriteFacesRight = false;
 
     private Vector3 originalScale;
@@ -18,12 +17,13 @@ public class FishAI : MonoBehaviour
     public GameObject[] habitats;
 
     [Header("체력")]
-    public float maxHealth = 100f;
     public float health = 100f;
-    public float normalHealthLoss = 4f;
 
     [Range(0f, 1f)]
-    public float dangerHealthLossPercent = 0.1f;
+    public float normalHealthLossPercent = 0.04f;
+
+    [Range(0f, 1f)]
+    public float dangerHealthLossPercent = 0.15f;
 
     [Header("먹이")]
     public GameObject[] foodPrefabs;
@@ -42,8 +42,6 @@ public class FishAI : MonoBehaviour
 
     void Start()
     {
-        health = maxHealth;
-
         originalScale = transform.localScale;
         lastX = transform.position.x;
 
@@ -72,10 +70,7 @@ public class FishAI : MonoBehaviour
             }
         }
 
-        // 이동 방향에 따라 물고기 좌우 반전
         UpdateFacingDirection();
-
-        // 체력 감소
         UpdateHealth();
     }
 
@@ -86,21 +81,19 @@ public class FishAI : MonoBehaviour
 
         if (direction > 0.001f)
         {
-            // 오른쪽으로 이동
             Vector3 scale = originalScale;
 
             scale.x = Mathf.Abs(originalScale.x) *
-                      (spriteFacesRight ? 1f : -1f);
+                (spriteFacesRight ? 1f : -1f);
 
             transform.localScale = scale;
         }
         else if (direction < -0.001f)
         {
-            // 왼쪽으로 이동
             Vector3 scale = originalScale;
 
             scale.x = Mathf.Abs(originalScale.x) *
-                      (spriteFacesRight ? -1f : 1f);
+                (spriteFacesRight ? -1f : 1f);
 
             transform.localScale = scale;
         }
@@ -108,7 +101,7 @@ public class FishAI : MonoBehaviour
         lastX = transform.position.x;
     }
 
-    // 먹이가 없을 때 자유롭게 이동
+    // 자유 이동
     void Wander()
     {
         wanderTimer -= Time.deltaTime;
@@ -186,7 +179,10 @@ public class FishAI : MonoBehaviour
             bounds.max.y
         );
 
-        Vector2 targetPosition = new Vector2(targetX, targetY);
+        Vector2 targetPosition = new Vector2(
+            targetX,
+            targetY
+        );
 
         transform.position = Vector2.MoveTowards(
             transform.position,
@@ -351,7 +347,8 @@ public class FishAI : MonoBehaviour
     {
         if (food == null) return;
 
-        FoodTarget target = food.GetComponent<FoodTarget>();
+        FoodTarget target =
+            food.GetComponent<FoodTarget>();
 
         if (target != null)
         {
@@ -361,10 +358,13 @@ public class FishAI : MonoBehaviour
         Destroy(food);
         nearestFood = null;
 
+        // 체력 회복
         health += foodHealAmount;
-        health = Mathf.Min(health, maxHealth);
 
+        // 번식
         Reproduce();
+
+        // 다시 랜덤 이동
         SetNewWanderTarget();
     }
 
@@ -418,18 +418,23 @@ public class FishAI : MonoBehaviour
     {
         if (IsInsideHabitat())
         {
-            health -= normalHealthLoss * Time.deltaTime;
+            // 현재 체력의 초당 4% 감소
+            health -= health *
+                normalHealthLossPercent *
+                Time.deltaTime;
         }
         else
         {
-            float dangerDamage =
-                maxHealth * dangerHealthLossPercent;
-
-            health -= dangerDamage * Time.deltaTime;
+            // 현재 체력의 초당 15% 감소
+            health -= health *
+                dangerHealthLossPercent *
+                Time.deltaTime;
         }
 
         if (health <= 0f)
         {
+            health = 0f;
+
             ReleaseCurrentFood();
             Destroy(gameObject);
         }
@@ -474,5 +479,15 @@ public class FishAI : MonoBehaviour
 
             Debug.Log("번식 성공!");
         }
+    }
+
+    void OnDisable()
+    {
+        ReleaseCurrentFood();
+    }
+
+    void OnDestroy()
+    {
+        ReleaseCurrentFood();
     }
 }
