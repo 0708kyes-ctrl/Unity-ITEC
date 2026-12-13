@@ -9,44 +9,45 @@ public class CenterObjectSpawner : MonoBehaviour
     [Header("카메라")]
     public Camera targetCamera;
 
+    [Header("소환 위치")]
+    public float spawnZ = 0f;
+
     public void Spawn()
     {
-        // 프리팹 확인
         if (spawnPrefab == null)
         {
-            Debug.LogWarning("소환할 프리팹이 설정되지 않았습니다.");
+            Debug.LogError("소환할 오브젝트가 연결되지 않았습니다.");
             return;
         }
 
-        // 카메라 확인
         if (targetCamera == null)
         {
-            targetCamera = Camera.main;
-        }
-
-        if (targetCamera == null)
-        {
-            Debug.LogWarning("카메라를 찾을 수 없습니다.");
+            Debug.LogError("카메라가 연결되지 않았습니다.");
             return;
         }
 
         // 화면 중앙의 월드 좌표 계산
-        float distance = -targetCamera.transform.position.z;
+        float distance = Mathf.Abs(
+            spawnZ - targetCamera.transform.position.z
+        );
 
         Vector3 spawnPosition =
             targetCamera.ViewportToWorldPoint(
                 new Vector3(0.5f, 0.5f, distance)
             );
 
-        spawnPosition.z = 0f;
+        spawnPosition.z = spawnZ;
 
-        // 소환
-        Instantiate(
+        // 비활성화된 원본을 복제
+        GameObject newFish = Instantiate(
             spawnPrefab,
             spawnPosition,
             Quaternion.identity
         );
 
-        Debug.Log("오브젝트 소환 완료!");
+        // 복제된 물고기만 활성화
+        newFish.SetActive(true);
+
+        Debug.Log(spawnPrefab.name + " 소환 성공!");
     }
 }

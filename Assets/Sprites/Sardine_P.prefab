@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &6148398268974375038
+--- !u!1 &5130138679575457388
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,40 +8,40 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6977131008074726304}
-  - component: {fileID: 4661102584003538274}
-  - component: {fileID: 4691369865190400114}
-  - component: {fileID: 3361471824404932370}
+  - component: {fileID: 2166929335138524653}
+  - component: {fileID: 1330814995287554114}
+  - component: {fileID: 7073713019194255454}
+  - component: {fileID: 1874105530495705254}
   m_Layer: 0
-  m_Name: jeong-eoli_P
-  m_TagString: Food
+  m_Name: Sardine_P
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6977131008074726304
+--- !u!4 &2166929335138524653
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6148398268974375038}
+  m_GameObject: {fileID: 5130138679575457388}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -19.4, y: -20, z: 0}
+  m_LocalPosition: {x: -32.3, y: -8.7, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &4661102584003538274
+--- !u!212 &1330814995287554114
 SpriteRenderer:
   serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6148398268974375038}
+  m_GameObject: {fileID: 5130138679575457388}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -93,41 +93,40 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &4691369865190400114
+--- !u!114 &7073713019194255454
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6148398268974375038}
+  m_GameObject: {fileID: 5130138679575457388}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2236246fb153cd645b0b0199da1bfb7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FishAI
-  moveSpeed: 5
+  moveSpeed: 2
   wanderChangeTime: 3
   spriteFacesRight: 0
   habitats:
   - {fileID: 0}
   - {fileID: 0}
-  maxHealth: 100
   health: 100
-  normalHealthLoss: 4
+  normalHealthLossPercent: 0.04
   dangerHealthLossPercent: 0.1
   foodPrefabs:
-  - {fileID: 0}
+  - {fileID: 1898565676152785325, guid: cb4d6b396845692459002c197ec390ec, type: 3}
   eatingDistance: 0.5
   foodHealAmount: 15
-  fishPrefab: {fileID: 6148398268974375038}
+  fishPrefab: {fileID: 5130138679575457388}
   reproductionChance: 1
---- !u!114 &3361471824404932370
+--- !u!114 &1874105530495705254
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6148398268974375038}
+  m_GameObject: {fileID: 5130138679575457388}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0bd84a7f04262cb42bcb03d48e7880c3, type: 3}
