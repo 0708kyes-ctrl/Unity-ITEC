@@ -26,7 +26,10 @@ public class FishAI : MonoBehaviour
     public float dangerHealthLossPercent = 0.15f;
 
     [Header("먹이")]
-    public GameObject[] foodPrefabs;
+    public Transform fishStorage;
+
+    public GameObject[] allowedFoods;
+
     public float eatingDistance = 0.5f;
     public float foodHealAmount = 15f;
 
@@ -246,7 +249,9 @@ public class FishAI : MonoBehaviour
             nearestFood = null;
         }
 
-        if (foodPrefabs == null || foodPrefabs.Length == 0)
+        if (fishStorage == null ||
+            allowedFoods == null ||
+            allowedFoods.Length == 0)
             return;
 
         GameObject[] foods =
@@ -295,17 +300,21 @@ public class FishAI : MonoBehaviour
         }
     }
 
-    // 먹이 종류 확인
+    // 등록된 여러 먹이 종류 확인
     bool IsFoodTypeAllowed(GameObject food)
     {
-        foreach (GameObject foodPrefab in foodPrefabs)
+        if (food == null || allowedFoods == null)
+            return false;
+
+        foreach (GameObject allowedFood in allowedFoods)
         {
-            if (foodPrefab == null) continue;
+            if (allowedFood == null)
+                continue;
 
-            string prefabName = foodPrefab.name;
+            string foodName = allowedFood.name;
 
-            if (food.name == prefabName ||
-                food.name.StartsWith(prefabName + "("))
+            if (food.name == foodName ||
+                food.name.StartsWith(foodName + "("))
             {
                 return true;
             }
@@ -418,14 +427,12 @@ public class FishAI : MonoBehaviour
     {
         if (IsInsideHabitat())
         {
-            // 현재 체력의 초당 4% 감소
             health -= health *
                 normalHealthLossPercent *
                 Time.deltaTime;
         }
         else
         {
-            // 현재 체력의 초당 15% 감소
             health -= health *
                 dangerHealthLossPercent *
                 Time.deltaTime;
@@ -473,7 +480,8 @@ public class FishAI : MonoBehaviour
             if (newFish != null)
             {
                 newFish.habitats = habitats;
-                newFish.foodPrefabs = foodPrefabs;
+                newFish.fishStorage = fishStorage;
+                newFish.allowedFoods = allowedFoods;
                 newFish.fishPrefab = fishPrefab;
             }
 
