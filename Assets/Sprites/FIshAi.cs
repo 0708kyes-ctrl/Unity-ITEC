@@ -19,6 +19,8 @@ public class FishAI : MonoBehaviour
     [Header("체력")]
     public float health = 100f;
 
+    private float initialHealth;
+
     [Range(0f, 1f)]
     public float normalHealthLossPercent = 0.04f;
 
@@ -27,11 +29,17 @@ public class FishAI : MonoBehaviour
 
     [Header("먹이")]
     public Transform fishStorage;
-
     public GameObject[] allowedFoods;
 
     public float eatingDistance = 0.5f;
     public float foodHealAmount = 15f;
+
+    [Header("천적")]
+    public GameObject[] allowedEnemies;
+
+    [Header("먹는 속도")]
+    public float eatingInterval = 3f;
+    private float nextEatTime = 0f;
 
     [Header("번식")]
     public GameObject fishPrefab;
@@ -47,6 +55,9 @@ public class FishAI : MonoBehaviour
     {
         originalScale = transform.localScale;
         lastX = transform.position.x;
+
+        // 최초 체력 저장
+        initialHealth = health;
 
         SetNewWanderTarget();
     }
@@ -85,7 +96,6 @@ public class FishAI : MonoBehaviour
         if (direction > 0.001f)
         {
             Vector3 scale = originalScale;
-
             scale.x = Mathf.Abs(originalScale.x) *
                 (spriteFacesRight ? 1f : -1f);
 
@@ -94,7 +104,6 @@ public class FishAI : MonoBehaviour
         else if (direction < -0.001f)
         {
             Vector3 scale = originalScale;
-
             scale.x = Mathf.Abs(originalScale.x) *
                 (spriteFacesRight ? -1f : 1f);
 
@@ -335,10 +344,12 @@ public class FishAI : MonoBehaviour
         );
     }
 
-    // 먹이와의 거리 확인
+    // 먹이와의 거리 및 먹는 간격 확인
     void CheckFoodDistance()
     {
         if (nearestFood == null) return;
+
+        if (Time.time < nextEatTime) return;
 
         float distance = Vector2.Distance(
             transform.position,
@@ -369,6 +380,12 @@ public class FishAI : MonoBehaviour
 
         // 체력 회복
         health += foodHealAmount;
+
+        // 최초 체력을 초과하지 않도록 제한
+        health = Mathf.Min(health, initialHealth);
+
+        // 다음 먹이 섭취 가능 시간 설정
+        nextEatTime = Time.time + eatingInterval;
 
         // 번식
         Reproduce();
@@ -425,24 +442,31 @@ public class FishAI : MonoBehaviour
     // 체력 감소
     void UpdateHealth()
     {
+        float healthLoss;
+
         if (IsInsideHabitat())
         {
-            health -= health *
+            healthLoss =
+                initialHealth *
                 normalHealthLossPercent *
                 Time.deltaTime;
         }
         else
         {
-            health -= health *
+            healthLoss =
+                initialHealth *
                 dangerHealthLossPercent *
                 Time.deltaTime;
         }
+
+        health -= healthLoss;
 
         if (health <= 0f)
         {
             health = 0f;
 
             ReleaseCurrentFood();
+
             Destroy(gameObject);
         }
     }
@@ -482,7 +506,34 @@ public class FishAI : MonoBehaviour
                 newFish.habitats = habitats;
                 newFish.fishStorage = fishStorage;
                 newFish.allowedFoods = allowedFoods;
+                newFish.allowedEnemies = allowedEnemies;
                 newFish.fishPrefab = fishPrefab;
+
+                newFish.moveSpeed = moveSpeed;
+                newFish.health = health;
+                newFish.eatingInterval = eatingInterval;
+                newFish.reproductionChance = reproductionChance;
+
+                newFish.normalHealthLossPercent =
+                    normalHealthLossPercent;
+
+                newFish.dangerHealthLossPercent =
+                    dangerHealthLossPercent;
+
+                // 자식 물고기의 최초 체력도 설정
+                newFish.initialHealth = newFish.health;
+
+                // 설정 복사가 끝난 뒤 활성화
+                newFishObject.SetActive(true);
+            }
+            else
+            {
+                Debug.LogError(
+                    "번식한 물고기에서 FishAI를 찾을 수 없습니다."
+                );
+
+                Destroy(newFishObject);
+                return;
             }
 
             Debug.Log("번식 성공!");
