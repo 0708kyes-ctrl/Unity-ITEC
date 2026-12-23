@@ -232,6 +232,7 @@ public class FishDrawingCanvas : MonoBehaviour,
         }
     }
 
+    // 그림판 초기화
     public void ClearCanvas()
     {
         for (int i = 0; i < pixels.Length; i++)
@@ -239,5 +240,39 @@ public class FishDrawingCanvas : MonoBehaviour,
 
         texture.SetPixels32(pixels);
         texture.Apply();
+    }
+
+    // 현재 그림을 새로운 Sprite로 복사
+    public Sprite CreateFishSprite()
+    {
+        if (texture == null)
+        {
+            Debug.LogError("그림판이 아직 준비되지 않았습니다.");
+            return null;
+        }
+
+        Texture2D copiedTexture = new Texture2D(
+            textureSize,
+            textureSize,
+            TextureFormat.RGBA32,
+            false
+        );
+
+        copiedTexture.filterMode = FilterMode.Bilinear;
+        copiedTexture.wrapMode = TextureWrapMode.Clamp;
+
+        copiedTexture.SetPixels32(texture.GetPixels32());
+        copiedTexture.Apply();
+
+        Sprite newSprite = Sprite.Create(
+            copiedTexture,
+            new Rect(0, 0, textureSize, textureSize),
+            new Vector2(0.5f, 0.5f),
+            100f
+        );
+
+        newSprite.name = "CustomFishSprite";
+
+        return newSprite;
     }
 }
